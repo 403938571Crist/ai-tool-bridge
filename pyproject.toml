@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling>=1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ai-tool-bridge"
+version = "0.1.0"
+description = "A reusable bridge for LLM tool use with SSE streaming and FastAPI integration."
+readme = "README.md"
+license = "CC-BY-NC-4.0"
+requires-python = ">=3.10"
+authors = [
+  { name = "Crist" }
+]
+dependencies = [
+  "fastapi>=0.110",
+  "openai>=1.30.0",
+  "pydantic>=2.6",
+  "uvicorn>=0.29",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "pytest-asyncio>=0.23",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["ai_tool_bridge"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
