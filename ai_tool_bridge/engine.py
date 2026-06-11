@@ -107,6 +107,25 @@ async def chat_stream(
 
     last_tool = current_turn_tool_result_name(req.messages)
 
+    fast_tool = policy.fast_path_tool_call(req.messages, req.context, last_tool)
+    if fast_tool is not None:
+        tool_name, params = fast_tool
+        tool_id = f"{tool_name}:{uuid.uuid4().hex[:8]}"
+        logger.info("[%s] fast-path tool_call: %s id=%s", request_id, tool_name, tool_id)
+        yield sse(
+            {
+                "tool_call": {
+                    "id": tool_id,
+                    "name": tool_name,
+                    "display": policy.get_tool_display(tool_name),
+                    "params": params,
+                    "requires_confirmation": policy.requires_confirmation(tool_name),
+                }
+            }
+        )
+        yield sse("[DONE]")
+        return
+
     fast = policy.fast_path_text(req.messages, req.context, last_tool)
     if fast is not None:
         logger.info("[%s] fast-path triggered", request_id)
@@ -231,6 +250,16 @@ async def chat_stream(
             fallback_tool,
             fallback_id,
             policy.requires_confirmation(fallback_tool),
+        )
+        yield sse("[DONE]")
+        return
+
+    if not policy.allow_text_response(req.messages, req.context, last_tool):
+        yield sse(
+            {
+                "error": "tool_call_required",
+                "message": "The request must resolve to a tool call for this workbench.",
+            }
         )
         yield sse("[DONE]")
         return

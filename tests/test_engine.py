@@ -38,6 +38,13 @@ class MockPolicy(BridgePolicy):
         return None
 
 
+class FastToolPolicy(MockPolicy):
+    def fast_path_tool_call(self, messages, context, last_tool):
+        if messages and "fast" in messages[-1].content.lower():
+            return "confirm_tool", {"value": "direct"}
+        return None
+
+
 def make_tool_response(name: str, tool_id: str = "call_1", arguments: str = '{"value":"ok"}'):
     return SimpleNamespace(
         choices=[
@@ -98,6 +105,28 @@ async def test_phase1_emits_tool_call():
     assert len(tool_events) == 1
     assert tool_events[0]["tool_call"]["name"] == "confirm_tool"
     assert tool_events[0]["tool_call"]["requires_confirmation"] is True
+    assert events[-1] == "[DONE]"
+
+
+@pytest.mark.asyncio
+async def test_fast_path_tool_call_emits_structured_tool_without_llm():
+    with patch("ai_tool_bridge.providers.llm_call") as mocked_call:
+        events = await collect_events(
+            chat_stream(
+                ChatRequest(messages=[Message(role="user", content="use the fast route")]),
+                FastToolPolicy(),
+                llm_client=object(),
+                model="test-model",
+                logger=logging.getLogger("test.fast.tool"),
+                request_id="req-fast",
+            )
+        )
+
+    mocked_call.assert_not_called()
+    assert events[0]["tool_call"]["name"] == "confirm_tool"
+    assert events[0]["tool_call"]["params"] == {"value": "direct"}
+    assert events[0]["tool_call"]["display"] == "Confirm Tool"
+    assert events[0]["tool_call"]["requires_confirmation"] is True
     assert events[-1] == "[DONE]"
 
 
@@ -251,6 +280,18 @@ def test_to_api_messages_serializes_tool_calls_and_results():
     assert api_messages[3]["role"] == "tool"
     assert api_messages[3]["content"] == "Tool execution failed: bad input"
     assert json.loads(api_messages[2]["tool_calls"][0]["function"]["arguments"]) == {"value": "x"}
+
+
+def test_tool_result_model_preserves_refresh_hint():
+    result = ToolResultMsg(
+        id="call_1",
+        name="example_tool",
+        status="ok",
+        result="done",
+        refresh_hint={"feed": True, "packs": False},
+    )
+
+    assert result.refresh_hint == {"feed": True, "packs": False}
 
 
 def test_normalize_text_removes_whitespace_and_lowercases():

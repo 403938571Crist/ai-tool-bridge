@@ -1,0 +1,11 @@
+{
+  "provider": "kimi",
+  "kimi_api_key": "",
+  "kimi_model": "moonshot-v1-32k",
+  "kimi_base_url": "https://api.moonshot.cn/v1",
+  "service_port": 8090,
+  "review_api_base_url": "http://127.0.0.1:8081",
+  "cors_origins": ["http://127.0.0.1:5173", "http://localhost:5173"],
+  "log_path": "logs/soccer-coach-command.log",
+  "log_level": "INFO"
+}

@@ -23,6 +23,8 @@ def make_client(cfg: dict, logger: logging.Logger | None = None) -> OpenAI:
     base_url = cfg.get("kimi_base_url", "https://api.moonshot.cn/v1")
     if not api_key and logger:
         logger.warning("No API key is configured. Requests to /chat will fail until one is provided.")
+    if not api_key:
+        api_key = "missing-api-key"
     return OpenAI(api_key=api_key, base_url=base_url)
 
 

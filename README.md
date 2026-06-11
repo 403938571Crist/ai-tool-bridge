@@ -1,8 +1,8 @@
-# ai-tool-bridge
+# soccer-ai-tool-bridge
 
-`ai-tool-bridge` is a reusable bridge for tool-using LLM applications. It provides a small tool registry, a policy layer for domain routing, an SSE chat engine, and a FastAPI app factory that can be embedded into demos or desktop sidecars.
+`soccer-ai-tool-bridge` is the command bridge for the soccer MVP. It keeps a small reusable bridge core, then adds `soccer_command_bridge` to convert coach natural language into structured `tool_call` events for the review workbench.
 
-`ai-tool-bridge` 是一个面向 LLM 工具调用场景的可复用桥接框架。它提供轻量工具注册表、面向业务路由的策略层、SSE 对话引擎，以及可嵌入 Demo 或桌面侧车服务的 FastAPI 应用工厂。
+`soccer-ai-tool-bridge` 是 soccer MVP 的 command bridge，用来把老师自然语言转换成前端和 `soccer-review-server` 可以执行的结构化 `tool_call`。
 
 ## Highlights / 亮点
 
@@ -12,8 +12,10 @@
 - 基于策略的工具路由，并支持显式确认
 - SSE streaming for chat UX and tool-call handoff
 - 用于聊天体验和工具切换的 SSE 流式输出
-- Small enough for demos, structured enough for production experiments
-- 既适合做 Demo，也足够支撑偏工程化的实验项目
+- Small enough for the local MVP, structured enough for production experiments
+- 足够轻量用于本地 MVP，也足够支撑偏工程化的实验项目
+- Deterministic fast-path tool calls for common command-bar actions
+- 常见 command bar 指令支持确定性 fast path，避免简单操作依赖 LLM
 
 ## Install / 安装
 
@@ -23,16 +25,16 @@ pip install -e .[dev]
 
 ## Quick Start / 快速开始
 
-1. Copy `config.example.json` to `config.json`.
-1. 将 `config.example.json` 复制为 `config.json`。
+1. Copy `soccer_command_bridge/config.example.json` to `soccer_command_bridge/config.json`.
+1. 将 `soccer_command_bridge/config.example.json` 复制为 `soccer_command_bridge/config.json`。
 2. Set your API key in `config.json` or through `KIMI_API_KEY` / `MOONSHOT_API_KEY`.
 2. 在 `config.json` 中填写 API key，或通过 `KIMI_API_KEY` / `MOONSHOT_API_KEY` 环境变量提供。
-3. Implement a policy by subclassing `BridgePolicy`.
-3. 通过继承 `BridgePolicy` 实现你的业务策略。
-4. Register tools with `ToolMeta`.
-4. 使用 `ToolMeta` 注册工具。
-5. Create and run a FastAPI app with `create_app(...)`.
-5. 使用 `create_app(...)` 创建并运行 FastAPI 服务。
+3. Start the soccer bridge:
+3. 启动 soccer bridge：
+
+```bash
+python -m soccer_command_bridge.main
+```
 
 ## Architecture / 架构说明
 
@@ -47,74 +49,42 @@ pip install -e .[dev]
 - `ai_tool_bridge.providers`: OpenAI-compatible client and retry wrapper
 - `ai_tool_bridge.providers`：兼容 OpenAI 风格接口的客户端与重试封装
 
-## Example / 示例
+## Soccer Bridge / Soccer 桥接服务
 
-```python
-from pathlib import Path
+- Soccer Coach Command bridge: [soccer_command_bridge/README.md](soccer_command_bridge/README.md)
+- Soccer Coach Command 桥接服务：见 [soccer_command_bridge/README.md](soccer_command_bridge/README.md)
 
-from ai_tool_bridge import BridgePolicy, ToolMeta, create_app, load_config, make_client, setup_logging
+Run the soccer bridge on `127.0.0.1:8090`:
 
-
-REGISTRY = {
-    "example_tool": ToolMeta(
-        name="example_tool",
-        display="Example Tool",
-        description="A demo tool for bridge applications.",
-        requires_confirmation=False,
-    )
-}
-
-
-class ExamplePolicy(BridgePolicy):
-    registry = REGISTRY
-
-    def build_system_prompt(self, context):
-        return "You are a helpful assistant for a tool-driven application."
-
-
-config = load_config(Path("."))
-logger = setup_logging(config, "example_app")
-client = make_client(config, logger)
-app = create_app(ExamplePolicy(), config, logger, client, config["kimi_model"])
+```bash
+python -m soccer_command_bridge.main
 ```
 
-English:
-This is the minimum setup: define a registry, implement a policy, load configuration, create an LLM client, and assemble the FastAPI app.
-
-中文：
-这是最小接入方式：定义工具注册表、实现策略类、加载配置、创建 LLM 客户端，然后组装 FastAPI 应用。
-
-## Demo / 示例项目
-
-- KiCad AI Copilot demo: [examples/kicad-ai-copilot/README.md](examples/kicad-ai-copilot/README.md)
-- KiCad AI Copilot 示例：见 [examples/kicad-ai-copilot/README.md](examples/kicad-ai-copilot/README.md)
+The `/chat` endpoint emits `tool_call` or structured error SSE events for the soccer policy and propagates `X-Request-Id`. The `/tool/execute` endpoint forwards supported writes to `soccer-review-server` review APIs through `review_api_base_url`, using actor headers, `Idempotency-Key`, and review-server-owned `confirmation_token` values for confirmation-required tools. It does not write the review database directly, call `soccer-video-server`, implement a frontend, parse video artifacts, or identify real players.
 
 ## Development / 开发
 
 ```bash
 python -m pytest tests/
-python -m pytest examples/kicad-ai-copilot/tests/
-python -m compileall ai_tool_bridge examples/kicad-ai-copilot
+python -m compileall ai_tool_bridge soccer_command_bridge
 ```
 
 English:
-These commands validate the bridge core, the KiCad demo mock path, and a basic compile check.
+These commands validate the bridge core, the soccer command bridge, and a basic compile check.
 
 中文：
-这些命令用于验证 bridge 核心、KiCad Demo 的 mock 路径，以及基础编译检查。
+这些命令用于验证 bridge 核心、soccer command bridge，以及基础编译检查。
 
 ## CI / CI
 
-- `.github/workflows/pytest.yml`: runs the bridge core tests and a compile check for the package plus demo modules
+- `.github/workflows/pytest.yml`: runs the bridge core tests and a compile check for the package plus soccer bridge modules
 - `.github/workflows/pytest.yml`：运行 bridge 核心测试，并检查包和 Demo 模块的可编译性
-- `.github/workflows/kicad-integration.yml`: runs the KiCad demo mock/integration tests and plugin compile check
-- `.github/workflows/kicad-integration.yml`：运行 KiCad Demo 的 mock/integration 测试，并检查执行插件的可编译性
 
 English:
-These workflows protect the reusable bridge logic and the demo's mock execution path. They do not replace manual verification on a real KiCad installation with `pcbnew`, GUI interaction, and actual board files.
+This workflow protects the reusable bridge logic and the soccer command bridge.
 
 中文：
-这些工作流主要用于守住通用 bridge 逻辑以及 Demo 的 mock 执行链路。它们不能替代在真实 KiCad、`pcbnew`、GUI 交互和真实板文件环境下的人工验证。
+这个 workflow 主要用于守住通用 bridge 逻辑和 soccer command bridge。
 
 ## Open Source Notes / 开源说明
 
@@ -122,8 +92,6 @@ These workflows protect the reusable bridge logic and the demo's mock execution 
 - 不要提交真实 API key 或本地 `config.json`
 - Do not vendor unrelated proprietary code into this repo
 - 不要把无关的专有代码带入这个仓库
-- Real KiCad validation should be documented separately from CI status
-- 真实 KiCad 联调结果应与 CI 状态分开记录
 
 ## Contributing / 贡献
 

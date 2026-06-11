@@ -25,8 +25,8 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev]"
 
-      - name: Run core tests
+      - name: Run tests
         run: python -m pytest tests/
 
-      - name: Compile package and demo modules
-        run: python -m compileall ai_tool_bridge examples/kicad-ai-copilot
+      - name: Compile package and soccer command bridge
+        run: python -m compileall ai_tool_bridge soccer_command_bridge

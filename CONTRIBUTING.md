@@ -1,8 +1,8 @@
 # Contributing
 
-Thanks for improving `ai-tool-bridge`.
+Thanks for improving `soccer-ai-tool-bridge`.
 
-感谢你参与改进 `ai-tool-bridge`。
+感谢你参与改进 `soccer-ai-tool-bridge`。
 
 ## Local Setup / 本地环境
 
@@ -10,9 +10,9 @@ Thanks for improving `ai-tool-bridge`.
 python -m pip install -e .[dev]
 ```
 
-For the KiCad demo, use the files under `examples/kicad-ai-copilot/`.
+The soccer command bridge lives under `soccer_command_bridge/`.
 
-如需验证 KiCad Demo，请使用 `examples/kicad-ai-copilot/` 下的文件。
+soccer command bridge 位于 `soccer_command_bridge/`。
 
 ## Before Opening A PR / 提交 PR 前
 
@@ -22,8 +22,7 @@ Run these checks locally:
 
 ```bash
 python -m pytest tests/
-python -m pytest examples/kicad-ai-copilot/tests/
-python -m compileall ai_tool_bridge examples/kicad-ai-copilot
+python -m compileall ai_tool_bridge soccer_command_bridge
 ```
 
 ## Scope / 变更范围
@@ -37,18 +36,18 @@ python -m compileall ai_tool_bridge examples/kicad-ai-copilot
 - Do not introduce proprietary code or copied vendor content without permission
 - 未经许可，不要引入专有代码或复制第三方受限内容
 
-## KiCad-Specific Notes / KiCad 相关说明
+## Soccer Boundary / Soccer 边界
 
-- CI only validates the mock path and basic import/compile coverage
-- CI 只验证 mock 路径和基础导入/编译覆盖
-- Real `pcbnew` and GUI behavior still require manual validation on a KiCad installation
-- 真实 `pcbnew` 与 GUI 行为仍需在安装了 KiCad 的环境中人工验证
+- The bridge emits structured `tool_call` events only
+- bridge 只输出结构化 `tool_call`
+- Do not write the `soccer-review-server` database from this project
+- 不要从本项目直接写 `soccer-review-server` 数据库
+- Do not claim real player identity; keep candidate and anonymous-track wording
+- 不要声称真实球员身份；保持候选和匿名 track 措辞
 
 ## Pull Requests / PR 建议
 
 - Describe user-visible behavior changes clearly
 - 清楚说明用户可见行为变化
-- Mention any manual KiCad validation you performed
-- 说明你做过哪些 KiCad 人工验证
-- Include screenshots when the native panel UI changes
-- 原生面板 UI 有变化时，建议附上截图
+- Mention the soccer command phrases and tool calls you validated
+- 说明你验证过哪些 soccer 指令和 tool_call

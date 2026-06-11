@@ -68,3 +68,23 @@ class BridgePolicy:
         """Optionally bypass the LLM and stream a direct response."""
 
         return None
+
+    def fast_path_tool_call(
+        self,
+        messages: list[Message],
+        context,
+        last_tool: str | None,
+    ) -> tuple[str, dict] | None:
+        """Optionally bypass the LLM and emit a direct structured tool call."""
+
+        return None
+
+    def allow_text_response(
+        self,
+        messages: list[Message],
+        context,
+        last_tool: str | None,
+    ) -> bool:
+        """Return whether plain text assistant responses are allowed."""
+
+        return True

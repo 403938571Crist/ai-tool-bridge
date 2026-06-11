@@ -1,9 +1,0 @@
-{
-  "provider": "kimi",
-  "kimi_api_key": "",
-  "kimi_model": "moonshot-v1-32k",
-  "kimi_base_url": "https://api.moonshot.cn/v1",
-  "service_port": 8000,
-  "log_path": "logs/service.log",
-  "log_level": "INFO"
-}

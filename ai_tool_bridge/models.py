@@ -17,6 +17,7 @@ class ToolResultMsg(BaseModel):
     name: str
     status: str
     result: str = ""
+    refresh_hint: dict | None = None
 
 
 class Message(BaseModel):

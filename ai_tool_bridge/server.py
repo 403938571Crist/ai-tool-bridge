@@ -11,6 +11,7 @@ from pathlib import Path
 
 import uvicorn
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from openai import OpenAI
@@ -39,6 +40,16 @@ def create_app(
         logger.info("%s stopping", app_title)
 
     app = FastAPI(title=app_title, version=app_version, lifespan=lifespan)
+    cors_origins = config.get("cors_origins") or []
+    if isinstance(cors_origins, str):
+        cors_origins = [origin.strip() for origin in cors_origins.split(",") if origin.strip()]
+    if cors_origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=cors_origins,
+            allow_methods=["GET", "POST", "OPTIONS"],
+            allow_headers=["*"],
+        )
 
     if static_dir is not None:
         static_dir.mkdir(exist_ok=True)
@@ -50,13 +61,12 @@ def create_app(
 
     @app.post("/chat")
     async def chat(req: ChatRequest, request: Request):
-        del request
-        request_id = uuid.uuid4().hex[:12]
+        request_id = request.headers.get("X-Request-Id") or f"req_{uuid.uuid4().hex[:12]}"
         logger.info("[%s] POST /chat messages=%d", request_id, len(req.messages))
         return StreamingResponse(
             chat_stream(req, policy, llm_client, model, logger, request_id),
             media_type="text/event-stream",
-            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no", "X-Request-Id": request_id},
         )
 
     @app.post("/shutdown")

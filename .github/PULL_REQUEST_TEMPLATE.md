@@ -6,15 +6,14 @@
 ## Validation
 
 - [ ] `python -m pytest tests/`
-- [ ] `python -m pytest examples/kicad-ai-copilot/tests/`
-- [ ] `python -m compileall ai_tool_bridge examples/kicad-ai-copilot`
+- [ ] `python -m compileall ai_tool_bridge soccer_command_bridge`
 
-## KiCad Manual Checks
+## Soccer Command Checks
 
 - [ ] Not applicable
-- [ ] Native panel checked in KiCad
-- [ ] Tool execution checked in KiCad
-- [ ] DRC / Gerber flow checked in KiCad
+- [ ] `/health` returns `{"status":"ok"}`
+- [ ] `/chat` returns expected `tool_call`
+- [ ] Bulk command returns `requires_confirmation=true`
 
 ## Notes
 

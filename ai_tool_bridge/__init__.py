@@ -1,4 +1,4 @@
-"""Public package exports for ai-tool-bridge."""
+"""Public package exports for the reusable soccer command bridge core."""
 
 from .config import load_config
 from .engine import chat_stream, last_tool_result_name, last_user_text, normalize_text, to_api_messages

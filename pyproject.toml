@@ -3,9 +3,9 @@ requires = ["hatchling>=1.27.0"]
 build-backend = "hatchling.build"
 
 [project]
-name = "ai-tool-bridge"
+name = "soccer-ai-tool-bridge"
 version = "0.1.0"
-description = "A reusable bridge for LLM tool use with SSE streaming and FastAPI integration."
+description = "Soccer MVP command bridge for converting coach natural language into structured tool calls."
 readme = "README.md"
 license = "CC-BY-NC-4.0"
 requires-python = ">=3.10"
@@ -26,7 +26,7 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["ai_tool_bridge"]
+packages = ["ai_tool_bridge", "soccer_command_bridge"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
