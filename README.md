@@ -89,6 +89,18 @@ This is the minimum setup: define a registry, implement a policy, load configura
 - KiCad AI Copilot demo: [examples/kicad-ai-copilot/README.md](examples/kicad-ai-copilot/README.md)
 - KiCad AI Copilot 示例：见 [examples/kicad-ai-copilot/README.md](examples/kicad-ai-copilot/README.md)
 
+## Screenshot / 截图
+
+![KiCad AI Copilot running inside KiCad](assets/showcase-cover-kicad-ai-copilot-live.png)
+
+The screenshot shows the local KiCad Copilot panel alongside a live PCB editing session.
+
+### Concept visual / 概念视觉
+
+![Illustrative concept visual for ai-tool-bridge](assets/showcase-concept-ai-tool-bridge.png)
+
+This is an illustrative project visual for the Showcase submission, not a product screenshot.
+
 ## Development / 开发
 
 ```bash
